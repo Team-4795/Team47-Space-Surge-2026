@@ -69,7 +69,7 @@ public class RobotContainer {
 
     m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
 
-    m_driverController.leftBumper().whileTrue(Commands.run(() -> conveyor.startConveyor(), conveyor));
+    m_driverController.leftBumper().whileTrue(Commands.run(() -> m_Conveyor.startConveyor(), m_Conveyor));
   }
 
   /**
@@ -79,6 +79,6 @@ public class RobotContainer {
    */
   public Command getAutonomousCommand() {
     // An example command will be run in autonomous
-    return Autos.Auto(drive, conveyor);
+    return Autos.Auto(m_drive, m_Conveyor, m_intake);
   }
 }

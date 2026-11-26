@@ -19,8 +19,8 @@ public final class Constants{
   }
 
   public static class DriverConstants{
-    public static final int DRIVER_MOTOR_LEFT_CAN_ID = 1;
-    public static final int DRIVER_MOTOR_RIGHT_CAN_ID = 2;
+    public static final int DRIVER_MOTOR_LEFT_CAN_ID = 8;
+    public static final int DRIVER_MOTOR_RIGHT_CAN_ID = 9;
   }
   
   public static class ConveyorConstants{  
