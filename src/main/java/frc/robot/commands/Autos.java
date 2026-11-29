@@ -4,47 +4,70 @@
 
 package frc.robot.commands;
 
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Conveyor;
 import frc.robot.subsystems.Drive;
 import frc.robot.subsystems.ExampleSubsystem;
 import frc.robot.subsystems.Intake;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 
 public final class Autos {
+  // Tunables
   public static final double DISTANCE_TO_CAPTURE_ZONE_INCHES = 54.5;
   public static final double DRIVE_TIME_SECONDS = 1.82;
+
+  // Tunables
+  private static final double DRIVE_SPEED = 0.5; 
+  private static final double INTAKE_VOLTS = 5.0;
+  private static final double SCORE_TIME_SECONDS = 2.0; // conveyor run time to deposit
+  private static final double INTAKE_TIME_SECONDS = 2.0; // time to pick up the Flux
 
   /** Example static factory for an autonomous command. */
   public static Command exampleAuto(ExampleSubsystem subsystem) {
     return Commands.sequence(subsystem.exampleMethodCommand(), new ExampleCommand(subsystem));
   }
 
-  public static Command shootPreloadAuto(Drive drive, Conveyor conveyor) {
-    return Commands.startEnd(() -> conveyor.startConveyor(), () -> conveyor.stopConveyor(), conveyor).withTimeout(3.0);
+  /**
+   * Drives straight for a set time */
+  private static Command driveFor(Drive drive, double speed, double seconds) {
+    return Commands.run(() -> drive.drive(speed, 0.0), drive)
+        .withTimeout(seconds)
+        .finallyDo(() -> drive.drive(0.0, 0.0));
   }
 
-  public static Command intakeAndScoreFromMiddleAuto(Drive drive, Conveyor conveyor, Intake intake) {
+  /** Runs the conveyor to deposit the held Flux into the Power Port */
+  public static Command shootPreloadAuto(Drive drive, Conveyor conveyor) {
+    return Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor)
+        .withTimeout(SCORE_TIME_SECONDS);
+  }
+
+  /** Crosses the Alliance Zone */
+  public static Command leaveAllianceZone(Drive drive) {
+    return driveFor(drive, DRIVE_SPEED, DRIVE_TIME_SECONDS);
+  }
+
+  /** Stops on the Flux and intakes it. The conveyor helps pull it into the robot. */
+  public static Command intakeFromField(Conveyor conveyor, Intake intake) {
+    return Commands.parallel(
+        Commands.startEnd(
+            () -> intake.setIntakeVoltage(INTAKE_VOLTS), intake::stopIntake, intake),
+        Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor))
+        .withTimeout(INTAKE_TIME_SECONDS);
+  }
+
+  /** Backs up to the Power Port and deposits the second Flux */
+  public static Command returnAndScore(Drive drive, Conveyor conveyor) {
     return Commands.sequence(
-      Commands.startEnd(() -> drive.drive(0.0001, 45), () -> drive.drive(0, 0))
-      .withTimeout(0.1),
-
-      Commands.startEnd(() -> drive.drive(0.5, 0.0), () -> drive.drive(0, 0), drive).withTimeout(DRIVE_TIME_SECONDS),
-        // Run conveyor to intake the game piece
-      Commands.startEnd(() -> intake.setIntakeVoltage(5), () -> intake.setIntakeVoltage(5), intake).withTimeout(3.0),
-
-      Commands.startEnd(() -> drive.drive(-0.5, 0.0), () -> drive.drive(0, 0), drive).withTimeout(DRIVE_TIME_SECONDS),
-
-      Commands.startEnd(() -> drive.drive(0.0001, -45), () -> drive.drive(0, 0))
-      .withTimeout(0.1)
-      );
-  } 
+        driveFor(drive, -DRIVE_SPEED, DRIVE_TIME_SECONDS),
+        shootPreloadAuto(drive, conveyor));
+  }
 
   public static Command Auto(Drive drive, Conveyor conveyor, Intake intake) {
     return Commands.sequence(
-      Autos.shootPreloadAuto(drive, conveyor),
-      Autos.intakeAndScoreFromMiddleAuto(drive, conveyor, intake)
-    );
+        shootPreloadAuto(drive, conveyor), // +3 Power Port
+        leaveAllianceZone(drive), // +3 cross line
+        intakeFromField(conveyor, intake), // +2 intake
+        returnAndScore(drive, conveyor)); // +3 Power Port
   }
 
   private Autos() {
