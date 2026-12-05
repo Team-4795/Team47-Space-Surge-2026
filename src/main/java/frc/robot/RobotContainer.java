@@ -60,7 +60,7 @@ public class RobotContainer {
 
    m_drive.setDefaultCommand(
     Commands.run(
-        () -> m_drive.drive(-m_driverController.getLeftY(), -m_driverController.getRightX()),
+        () -> m_drive.drive(-m_driverController.getLeftY(), m_driverController.getRightX()),
         m_drive
     )
 );

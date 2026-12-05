@@ -23,9 +23,8 @@ public final class Autos {
   public static final double INTAKE_SPEED = 0.7;
   public static final double INTAKE_TIME_SECONDS = 2.5;
   public static final double SCORE_TIME_SECONDS = 3.0;
-
-  public static final double ESTIMATED_TOTAL_SECONDS =
-      2 * SCORE_TIME_SECONDS + FORWARD_TIME_SECONDS + INTAKE_TIME_SECONDS + RETURN_TIME_SECONDS;
+  public static final double SLAM_SPEED = 1.0;
+  public static final double SLAM_DRIVE_SECONDS = 0.5;
 
   /** Example static factory for an autonomous command. */
   public static Command exampleAuto(ExampleSubsystem subsystem) {
@@ -40,8 +39,23 @@ public final class Autos {
         .finallyDo(() -> drive.drive(0.0, 0.0));
   }
 
+  public static Command slamAndScore(Drive drive, Conveyor conveyor) {
+    return Commands.parallel(
+            driveFor(drive, SLAM_SPEED, SLAM_DRIVE_SECONDS),
+            Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor)
+                .withTimeout(SCORE_TIME_SECONDS))
+        .withName("SlamAndScore");
+  }
+
+  private static Command uTurn(Drive drive) {
+    return Commands.run(() -> drive.drive(0.0, 0.6), drive)
+        .withTimeout(1.0)
+        .finallyDo(() -> drive.drive(0.0, 0.0))
+        .withName("UTurn");
+  }
+
   /** Runs the conveyor to deposit the held Flux into the Power Port */
-  public static Command shootPreloadAuto(Drive drive, Conveyor conveyor) {
+  public static Command shootPreloadAuto(Conveyor conveyor) {
     return Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor)
         .withTimeout(SCORE_TIME_SECONDS).withName("ScorePowerPort");
   }
@@ -63,16 +77,19 @@ public final class Autos {
   /** Backs up to the Power Port and deposits the second Flux */
   public static Command returnAndScore(Drive drive, Conveyor conveyor) {
     return Commands.sequence(
-        driveFor(drive, -DRIVE_SPEED, DRIVE_TIME_SECONDS),
-        shootPreloadAuto(drive, conveyor));
+            driveFor(drive, -DRIVE_SPEED, RETURN_TIME_SECONDS), shootPreloadAuto(conveyor))
+        .withName("ReturnAndScore");
+  }
+
+  public static Command scorePreloadAndLeave(Drive drive, Conveyor conveyor) {
+    return Commands.sequence(slamAndScore(drive, conveyor), uTurn(drive), leaveAllianceZone(drive))
+        .withName("ScorePreloadAndLeave");
   }
 
   public static Command Auto(Drive drive, Conveyor conveyor, Intake intake) {
     return Commands.sequence(
-        shootPreloadAuto(drive, conveyor), // +3 Power Port
-        leaveAllianceZone(drive), // +3 cross line
-        intakeFromField(conveyor, intake), // +2 intake
-        returnAndScore(drive, conveyor)); // +3 Power Port
+      scorePreloadAndLeave(drive, conveyor)  
+    ).withName("FullAuto");
   }
 
   private Autos() {
