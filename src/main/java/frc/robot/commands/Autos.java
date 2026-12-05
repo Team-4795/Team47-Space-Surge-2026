@@ -14,13 +14,13 @@ import frc.robot.subsystems.Intake;
 public final class Autos {
   // The drive time needs to be tuned
   public static final double DISTANCE_TO_FLUX_GRID_INCHES = 54.5;
-  public static final double DRIVE_TIME_SECONDS = 1.82;
+  public static final double DRIVE_TIME_SECONDS = 2.5;
 
   // Tunables
   private static final double DRIVE_SPEED = 0.5; 
-  private static final double INTAKE_VOLTS = 5.0;
-  private static final double SCORE_TIME_SECONDS = 2.0; // conveyor run time to deposit
-  private static final double INTAKE_TIME_SECONDS = 2.0; // time to pick up the Flux
+  private static final double INTAKE_SPEED = 0.7;
+  private static final double SCORE_TIME_SECONDS = 3.0; // conveyor run time to deposit
+  private static final double INTAKE_TIME_SECONDS = 2.5; // time to pick up the Flux
 
   /** Example static factory for an autonomous command. */
   public static Command exampleAuto(ExampleSubsystem subsystem) {
@@ -50,7 +50,7 @@ public final class Autos {
   public static Command intakeFromField(Conveyor conveyor, Intake intake) {
     return Commands.parallel(
         Commands.startEnd(
-            () -> intake.setIntakeVoltage(INTAKE_VOLTS), intake::stopIntake, intake),
+            () -> intake.setIntakeSpeed(INTAKE_SPEED), intake::stopIntake, intake),
         Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor))
         .withTimeout(INTAKE_TIME_SECONDS);
   }
