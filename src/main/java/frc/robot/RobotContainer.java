@@ -55,7 +55,7 @@ public class RobotContainer {
   private void configureBindings() {
     // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
     // cancelling on release.
-    m_intake.setDefaultCommand(Commands.run(() -> m_intake.setIntakeVoltage(0), m_intake));
+    m_intake.setDefaultCommand(Commands.run(() -> m_intake.setIntakeSpeed(0), m_intake));
     m_Conveyor.setDefaultCommand(Commands.run(() -> m_Conveyor.stopConveyor(), m_Conveyor));
 
     m_drive.setDefaultCommand(Commands.run(() -> m_drive.drive(
@@ -64,8 +64,7 @@ public class RobotContainer {
       ), m_drive
       ));
 
-    m_driverController.leftTrigger().whileTrue(Commands.run(() -> m_intake.setIntakeVoltage(5), m_intake));
-    m_driverController.rightTrigger().whileTrue(Commands.run(() -> m_drive.setDriveVoltage(5), m_drive));
+    m_driverController.leftTrigger().whileTrue(Commands.run(() -> m_intake.setIntakeSpeed(0.7), m_intake));
 
     m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
 

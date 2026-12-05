@@ -24,13 +24,13 @@ public final class Constants{
   }
   
   public static class ConveyorConstants{  
-    public static final int CONVEYOR_MOTOR_TOP_CAN_ID = 3;
+    public static final int CONVEYOR_MOTOR_TOP_CAN_ID = 2;
     public static final int CONVEYOR_MOTOR_BOTTOM_CAN_ID = 4;
     public static final double CONVEYOR_MOTOR_VOLTAGE = 0.5;
   }
 
   public static class IntakerConstants{
-    public static final int INTAKER_MOTOR_CAN_ID = 5;
+    public static final int INTAKER_MOTOR_CAN_ID = 3;
     public static final double INTAKER_MOTOR_VOLTAGE = 0.5;
   }
 }

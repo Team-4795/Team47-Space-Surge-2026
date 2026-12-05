@@ -12,8 +12,8 @@ import frc.robot.subsystems.ExampleSubsystem;
 import frc.robot.subsystems.Intake;
 
 public final class Autos {
-  // Tunables
-  public static final double DISTANCE_TO_CAPTURE_ZONE_INCHES = 54.5;
+  // The drive time needs to be tuned
+  public static final double DISTANCE_TO_FLUX_GRID_INCHES = 54.5;
   public static final double DRIVE_TIME_SECONDS = 1.82;
 
   // Tunables
