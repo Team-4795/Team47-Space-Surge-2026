@@ -17,10 +17,15 @@ public final class Autos {
   public static final double DRIVE_TIME_SECONDS = 2.5;
 
   // Tunables
-  private static final double DRIVE_SPEED = 0.5; 
-  private static final double INTAKE_SPEED = 0.7;
-  private static final double SCORE_TIME_SECONDS = 3.0; // conveyor run time to deposit
-  private static final double INTAKE_TIME_SECONDS = 2.5; // time to pick up the Flux
+  public static final double DRIVE_SPEED = 0.5;
+  public static final double FORWARD_TIME_SECONDS = 2.5;
+  public static final double RETURN_TIME_SECONDS = 2.5;
+  public static final double INTAKE_SPEED = 0.7;
+  public static final double INTAKE_TIME_SECONDS = 2.5;
+  public static final double SCORE_TIME_SECONDS = 3.0;
+
+  public static final double ESTIMATED_TOTAL_SECONDS =
+      2 * SCORE_TIME_SECONDS + FORWARD_TIME_SECONDS + INTAKE_TIME_SECONDS + RETURN_TIME_SECONDS;
 
   /** Example static factory for an autonomous command. */
   public static Command exampleAuto(ExampleSubsystem subsystem) {
@@ -38,12 +43,12 @@ public final class Autos {
   /** Runs the conveyor to deposit the held Flux into the Power Port */
   public static Command shootPreloadAuto(Drive drive, Conveyor conveyor) {
     return Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor)
-        .withTimeout(SCORE_TIME_SECONDS);
+        .withTimeout(SCORE_TIME_SECONDS).withName("ScorePowerPort");
   }
 
   /** Crosses the Alliance Zone */
   public static Command leaveAllianceZone(Drive drive) {
-    return driveFor(drive, DRIVE_SPEED, DRIVE_TIME_SECONDS);
+    return driveFor(drive, DRIVE_SPEED, FORWARD_TIME_SECONDS).withName("LeaveZone");
   }
 
   /** Stops on the Flux and intakes it. The conveyor helps pull it into the robot. */
@@ -52,7 +57,7 @@ public final class Autos {
         Commands.startEnd(
             () -> intake.setIntakeSpeed(INTAKE_SPEED), intake::stopIntake, intake),
         Commands.startEnd(conveyor::startConveyor, conveyor::stopConveyor, conveyor))
-        .withTimeout(INTAKE_TIME_SECONDS);
+        .withTimeout(INTAKE_TIME_SECONDS).withName("IntakeFromField");
   }
 
   /** Backs up to the Power Port and deposits the second Flux */
