@@ -28,7 +28,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
   private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
-  private final Conveyor m_Conveyor = new Conveyor(true);
+  private final Conveyor m_Conveyor = new Conveyor();
   private final ConveyorSim conveyor = new ConveyorSim();
   private final Drive m_drive = new Drive();
   private final Intake m_intake = new Intake();
@@ -59,16 +59,16 @@ public class RobotContainer {
     m_Conveyor.setDefaultCommand(Commands.run(() -> m_Conveyor.stopConveyor(), m_Conveyor));
 
     m_drive.setDefaultCommand(Commands.run(() -> m_drive.drive(
-      -m_driverController.getLeftY(), 
-      -m_driverController.getRightX()
+      m_driverController.getLeftY(), 
+      m_driverController.getRightX()
       ), m_drive
       ));
 
-    m_driverController.leftTrigger().whileTrue(Commands.run(() -> m_intake.setIntakeSpeed(0.7), m_intake));
+    m_driverController.leftBumper().whileTrue(Commands.run(() -> m_intake.setIntakeSpeed(0.7), m_intake));
 
     m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
 
-    m_driverController.leftBumper().whileTrue(Commands.run(() -> m_Conveyor.startConveyor(), m_Conveyor));
+    m_driverController.rightBumper().whileTrue(Commands.run(() -> m_Conveyor.startConveyor(), m_Conveyor));
   }
 
   /**
